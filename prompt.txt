@@ -1,0 +1,91 @@
+Create THREE separate daily puzzle games and ONE hub site that links to them all.
+
+=== GAME 1: CHAINLE ⚡ ===
+Chain Reaction Puzzle
+
+CONCEPT:
+- 6x6 grid of cells
+- Click cells to activate them
+- Activated cells spread to adjacent cells after 1 second
+- Some cells have different propagation rules (spread to 2 cells away, diagonal, etc)
+- Goal: Activate all cells in 5 moves or less
+- Daily challenge with unique propagation patterns
+
+MECHANICS:
+- Click empty cell → it activates (turns blue)
+- After 1 second, it spreads to adjacent cells
+- Special cells: diagonal spreaders, double-range, blockers
+- Win: All cells activated
+- Loss: 5 moves used without activating all
+
+FILES: chainle.html
+
+=== GAME 2: MIRRORLE 🪞 ===
+Symmetry Pattern Completion
+
+CONCEPT:
+- 8x8 grid split vertically in half
+- Left side shows a pattern (colored cells)
+- Right side is blank - you must mirror it
+- Click cells to fill them with the correct color
+- 3 colors used: red, blue, yellow
+- Daily pattern with 6 mistakes allowed
+
+MECHANICS:
+- Left side shows the pattern (locked)
+- Click right side cells to activate color picker
+- Pick color to match left side's mirror
+- Get immediate feedback: ✓ or ✗
+- Win: Complete perfect mirror
+- Loss: 6 mistakes made
+
+FILES: mirrorle.html
+
+=== GAME 3: STACKLE 📦 ===
+Block Stacking Silhouette Match
+
+CONCEPT:
+- Tetris-style pieces
+- Target silhouette shown as shadow
+- Drag/place pieces to match silhouette exactly
+- Daily challenge with 7 pieces
+- Must use all pieces and fill silhouette perfectly
+
+MECHANICS:
+- Show target silhouette (grey shadow)
+- 7 Tetris pieces available (different each day)
+- Drag to place, can rotate
+- Pieces snap to grid
+- Win: Silhouette completely filled, no overflow
+- Loss: All pieces used without perfect match
+
+FILES: stackle.html
+
+=== HUB SITE ===
+Main landing page with game selector
+
+FEATURES:
+- Beautiful grid of 4 game cards (PATHLE, CHAINLE, MIRRORLE, STACKLE)
+- Each card shows:
+  - Game name and emoji
+  - Brief description
+  - "Play Today's Challenge" button
+  - Completion status (✓ if played today)
+- Track stats across all games
+- Show daily streak
+- Responsive design
+
+Store completion status in localStorage per game per day.
+
+FILES: index.html
+
+=== TECHNICAL REQUIREMENTS ===
+- All HTML files are self-contained (inline CSS/JS)
+- Use date-based seeding for deterministic daily challenges
+- localStorage for save states
+- Mobile responsive
+- Clean, modern UI matching PATHLE's aesthetic
+- Share functionality for all games
+- Instructions modal for each game
+
+Create all 4 HTML files. Make them beautiful and addictive!

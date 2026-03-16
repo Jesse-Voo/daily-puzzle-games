@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SLIDLE - Daily Sliding Puzzle</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #ff6b9d;
+            font-size: 2.5em;
+            margin-bottom: 8px;
+            font-weight: 800;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 24px;
+            font-size: 0.9em;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 24px 0;
+            padding: 16px;
+            background: #f9fafb;
+            border-radius: 8px;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #ff6b9d;
+        }
+        
+        .stat-label {
+            font-size: 0.8em;
+            color: #666;
+            margin-top: 4px;
+        }
+        
+        .grid-container {
+            display: flex;
+            justify-content: center;
+            margin: 24px 0;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 4px;
+            background: #e5e7eb;
+            padding: 4px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .tile {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #ff6b9d 0%, #ffd1dc 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            font-weight: 800;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            user-select: none;
+        }
+        
+        .tile:hover {
+            transform: scale(1.05);
+            filter: brightness(1.1);
+        }
+        
+        .tile.empty {
+            background: transparent;
+            cursor: default;
+        }
+        
+        .tile.empty:hover {
+            transform: none;
+            filter: none;
+        }
+        
+        .tile.animating {
+            transition: all 0.15s ease-out;
+        }
+        
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 8px;
+        }
+        
+        .btn-primary {
+            background: #ff6b9d;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #e55a8a;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal.show { display: flex; }
+        
+        .modal-content {
+            background: white;
+            padding: 32px;
+            border-radius: 16px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+        
+        .modal h2 { color: #ff6b9d; margin-bottom: 16px; }
+        
+        .home-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            padding: 8px 16px;
+            background: white;
+            border: 2px solid #ff6b9d;
+            color: #ff6b9d;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .info-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: white;
+            border: 2px solid #ff6b9d;
+            color: #ff6b9d;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 1.2em;
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="home-btn">← Home</a>
+    <button class="info-btn" onclick="showInstructions()">?</button>
+    
+    <div class="container">
+        <h1>🧩 SLIDLE</h1>
+        <div class="subtitle" id="date-display"></div>
+        
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value" id="move-count">0</div>
+                <div class="stat-label">Moves</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="best-score">-</div>
+                <div class="stat-label">Best</div>
+            </div>
+        </div>
+
+        <div class="grid-container">
+            <div class="grid" id="grid"></div>
+        </div>
+        
+        <button class="btn-secondary" onclick="shuffleBoard()">New Shuffle</button>
+    </div>
+
+    <div class="modal" id="result-modal">
+        <div class="modal-content">
+            <h2>🎉 You Solved It!</h2>
+            <p id="result-message"></p>
+            <button class="btn-primary" onclick="shareResult()">📋 Share Result</button>
+            <button class="btn-secondary" onclick="location.href='index.html'">Back to Hub</button>
+        </div>
+    </div>
+
+    <div class="modal" id="instructions-modal">
+        <div class="modal-content">
+            <h2>How to Play SLIDLE</h2>
+            <div style="text-align: left; line-height: 1.6;">
+                <p><strong>Goal:</strong> Arrange the tiles in order (1-15)</p>
+                <br>
+                <p><strong>Rules:</strong></p>
+                <ul style="margin-left: 20px;">
+                    <li>Click a tile next to the empty space to slide it</li>
+                    <li>Arrange tiles from 1-15, left to right, top to bottom</li>
+                    <li>Empty space should be in bottom-right</li>
+                    <li>Try to solve it in as few moves as possible!</li>
+                </ul>
+                <br>
+                <p><strong>Tip:</strong> Work on getting the top row correct first, then the second row, etc.</p>
+            </div>
+            <button class="btn-primary" onclick="closeInstructions()">Got it!</button>
+        </div>
+    </div>
+
+    <script>
+        const SIZE = 4;
+        let board = [];
+        let moves = 0;
+        let emptyPos = { row: 0, col: 0 };
+
+        class Random {
+            constructor(seed) {
+                this.seed = seed;
+            }
+            next() {
+                this.seed = (this.seed * 9301 + 49297) % 233280;
+                return this.seed / 233280;
+            }
+        }
+
+        function getTodayString() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        function seedFromDate(dateStr) {
+            return dateStr.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+        }
+
+        function initGame() {
+            const dateStr = getTodayString();
+            document.getElementById('date-display').textContent = dateStr;
+            
+            // Load best score
+            const best = localStorage.getItem(`slidle-best-${dateStr}`);
+            if (best) {
+                document.getElementById('best-score').textContent = best;
+            }
+            
+            shuffleBoard();
+        }
+
+        function shuffleBoard() {
+            // Start with solved board
+            board = [];
+            let num = 1;
+            for (let r = 0; r < SIZE; r++) {
+                board[r] = [];
+                for (let c = 0; c < SIZE; c++) {
+                    board[r][c] = num++;
+                }
+            }
+            board[SIZE-1][SIZE-1] = 0; // Empty space
+            emptyPos = { row: SIZE-1, col: SIZE-1 };
+            
+            // Shuffle with random valid moves
+            const seed = seedFromDate(getTodayString()) + moves;
+            const rng = new Random(seed);
+            
+            for (let i = 0; i < 100; i++) {
+                const validMoves = getValidMoves();
+                const move = validMoves[Math.floor(rng.next() * validMoves.length)];
+                slideTile(move.row, move.col, false);
+            }
+            
+            moves = 0;
+            renderBoard();
+        }
+
+        function getValidMoves() {
+            const moves = [];
+            const directions = [
+                { dr: -1, dc: 0 },
+                { dr: 1, dc: 0 },
+                { dr: 0, dc: -1 },
+                { dr: 0, dc: 1 }
+            ];
+            
+            for (const dir of directions) {
+                const newRow = emptyPos.row + dir.dr;
+                const newCol = emptyPos.col + dir.dc;
+                
+                if (newRow >= 0 && newRow < SIZE && newCol >= 0 && newCol < SIZE) {
+                    moves.push({ row: newRow, col: newCol });
+                }
+            }
+            
+            return moves;
+        }
+
+        function renderBoard() {
+            const grid = document.getElementById('grid');
+            grid.innerHTML = '';
+            
+            for (let r = 0; r < SIZE; r++) {
+                for (let c = 0; c < SIZE; c++) {
+                    const tile = document.createElement('div');
+                    tile.className = 'tile';
+                    
+                    if (board[r][c] === 0) {
+                        tile.classList.add('empty');
+                    } else {
+                        tile.textContent = board[r][c];
+                        tile.dataset.row = r;
+                        tile.dataset.col = c;
+                        tile.onclick = () => handleTileClick(r, c);
+                    }
+                    
+                    grid.appendChild(tile);
+                }
+            }
+            
+            document.getElementById('move-count').textContent = moves;
+        }
+
+        function handleTileClick(row, col) {
+            // Check if tile is adjacent to empty space
+            const rowDiff = Math.abs(row - emptyPos.row);
+            const colDiff = Math.abs(col - emptyPos.col);
+            
+            if ((rowDiff === 1 && colDiff === 0) || (rowDiff === 0 && colDiff === 1)) {
+                slideTile(row, col, true);
+                renderBoard();
+                
+                if (checkWin()) {
+                    setTimeout(() => showResult(), 300);
+                }
+            }
+        }
+
+        function slideTile(row, col, countMove) {
+            // Swap tile with empty space
+            board[emptyPos.row][emptyPos.col] = board[row][col];
+            board[row][col] = 0;
+            emptyPos = { row, col };
+            
+            if (countMove) {
+                moves++;
+            }
+        }
+
+        function checkWin() {
+            let expected = 1;
+            for (let r = 0; r < SIZE; r++) {
+                for (let c = 0; c < SIZE; c++) {
+                    if (r === SIZE-1 && c === SIZE-1) {
+                        return board[r][c] === 0;
+                    }
+                    if (board[r][c] !== expected++) {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        function showResult() {
+            const dateStr = getTodayString();
+            const message = document.getElementById('result-message');
+            
+            message.textContent = `You solved it in ${moves} moves!`;
+            
+            // Save best score
+            const currentBest = localStorage.getItem(`slidle-best-${dateStr}`);
+            if (!currentBest || moves < parseInt(currentBest)) {
+                localStorage.setItem(`slidle-best-${dateStr}`, moves.toString());
+                document.getElementById('best-score').textContent = moves;
+                message.textContent += ' 🏆 New personal best!';
+            }
+            
+            localStorage.setItem(`slidle-${dateStr}`, 'complete');
+            
+            document.getElementById('result-modal').classList.add('show');
+        }
+
+        function shareResult() {
+            const dateStr = getTodayString();
+            const text = `Slidle ${dateStr}\nSolved in ${moves} moves! 🧩`;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Result copied to clipboard!');
+            });
+        }
+
+        function showInstructions() {
+            document.getElementById('instructions-modal').classList.add('show');
+        }
+
+        function closeInstructions() {
+            document.getElementById('instructions-modal').classList.remove('show');
+        }
+
+        initGame();
+        
+        if (!localStorage.getItem('slidle-visited')) {
+            showInstructions();
+            localStorage.setItem('slidle-visited', 'true');
+        }
+    </script>
+</body>
+</html>

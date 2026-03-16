@@ -75,10 +75,10 @@
             background: var(--card-color);
         }
         
-        .game-card.pathle { --card-color: #667eea; }
-        .game-card.chainle { --card-color: #f5576c; }
-        .game-card.mirrorle { --card-color: #ff6b9d; }
-        .game-card.stackle { --card-color: #f093fb; }
+        .game-card.sequle { --card-color: #667eea; }
+        .game-card.sumle { --card-color: #f5576c; }
+        .game-card.slidle { --card-color: #ff6b9d; }
+        .game-card.pathle { --card-color: #14b8a6; }
         
         .game-emoji {
             font-size: 4em;
@@ -204,43 +204,44 @@
     </div>
     
     <div class="games-grid">
+        <a href="sequle.html" class="game-card sequle" id="card-sequle">
+            <div class="game-emoji">🎯</div>
+            <div class="game-title">SEQULE</div>
+            <div class="game-description">
+                Crack the color code! Use logic and deduction to guess the secret sequence in 8 attempts. Like Mastermind meets Wordle.
+            </div>
+            <div class="game-status incomplete" id="status-sequle">Not Played</div>
+            <div class="play-btn">Play Now →</div>
+        </a>
+        
+        <a href="sumle.html" class="game-card sumle" id="card-sumle">
+            <div class="game-emoji">🔢</div>
+            <div class="game-title">SUMLE</div>
+            <div class="game-description">
+                Math puzzle meets strategy! Use numbers and operations (+, −, ×, ÷) to make the target number. Multiple solutions possible!
+            </div>
+            <div class="game-status incomplete" id="status-sumle">Not Played</div>
+            <div class="play-btn">Play Now →</div>
+        </a>
+        
+        <a href="slidle.html" class="game-card slidle" id="card-slidle">
+            <div class="game-emoji">🧩</div>
+            <div class="game-title">SLIDLE</div>
+            <div class="game-description">
+                Classic sliding puzzle! Arrange tiles 1-15 in order by sliding them into the empty space. Beat your best score!
+            </div>
+            <div class="game-status incomplete" id="status-slidle">Not Played</div>
+            <div class="play-btn">Play Now →</div>
+        </a>
+        
         <a href="pathle.html" class="game-card pathle" id="card-pathle">
             <div class="game-emoji">🗺️</div>
             <div class="game-title">PATHLE</div>
             <div class="game-description">
-                Find the shortest path from start to finish through a maze of obstacles. 6 attempts to match the optimal route.
+                Find the shortest path through the maze! Navigate from start to finish avoiding obstacles. 6 attempts to match the optimal route.
             </div>
             <div class="game-status incomplete" id="status-pathle">Not Played</div>
             <div class="play-btn">Play Now →</div>
-        </a>
-        
-        <a href="chainle.html" class="game-card chainle" id="card-chainle">
-            <div class="game-emoji">⚡</div>
-            <div class="game-title">CHAINLE</div>
-            <div class="game-description">
-                Trigger chain reactions to activate all cells. Strategic placement is key - you only have 5 moves!
-            </div>
-            <div class="game-status incomplete" id="status-chainle">Not Played</div>
-            <div class="play-btn">Play Now →</div>
-        </a>
-        
-        <a href="mirrorle.html" class="game-card mirrorle" id="card-mirrorle">
-            <div class="game-emoji">🪞</div>
-            <div class="game-title">MIRRORLE</div>
-            <div class="game-description">
-                Complete the perfect mirror image of a colorful pattern. Test your symmetry skills with 6 mistakes allowed.
-            </div>
-            <div class="game-status incomplete" id="status-mirrorle">Not Played</div>
-            <div class="play-btn">Play Now →</div>
-        </a>
-        
-        <a href="pathle.html" class="game-card stackle" id="card-stackle">
-            <div class="game-emoji">🎲</div>
-            <div class="game-title">COMING SOON</div>
-            <div class="game-description">
-                More daily puzzle games are on the way! Check back soon for new challenges.
-            </div>
-            <div class="game-status incomplete">Coming Soon</div>
         </a>
     </div>
 
@@ -262,7 +263,7 @@
                 new Date().toLocaleDateString('en-US', options);
 
             // Check each game
-            const games = ['pathle', 'chainle', 'mirrorle'];
+            const games = ['sequle', 'sumle', 'slidle', 'pathle'];
             let completed = 0;
 
             games.forEach(game => {
@@ -303,7 +304,7 @@
             let totalPlayed = 0;
             for (let i = 0; i < localStorage.length; i++) {
                 const key = localStorage.key(i);
-                if (key.match(/^(pathle|chainle|mirrorle)-\d{4}-\d{2}-\d{2}$/) && 
+                if (key.match(/^(sequle|sumle|slidle|pathle)-\d{4}-\d{2}-\d{2}$/) && 
                     localStorage.getItem(key) === 'complete') {
                     totalPlayed++;
                 }

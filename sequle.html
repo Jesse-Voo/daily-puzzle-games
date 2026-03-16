@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEQULE - Daily Logic Puzzle</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 8px;
+            font-weight: 800;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 24px;
+            font-size: 0.9em;
+        }
+        
+        .instructions {
+            background: #f0f4ff;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .instructions p {
+            color: #333;
+            line-height: 1.5;
+            margin: 4px 0;
+        }
+        
+        .color-picker {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 24px 0;
+            flex-wrap: wrap;
+        }
+        
+        .color-option {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.2s;
+        }
+        
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+        
+        .color-option.selected {
+            border-color: #333;
+            transform: scale(1.15);
+        }
+        
+        .attempts {
+            margin: 24px 0;
+        }
+        
+        .attempt-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            align-items: center;
+        }
+        
+        .guess-dots {
+            display: flex;
+            gap: 8px;
+            flex: 1;
+        }
+        
+        .guess-dot {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 3px dashed #ddd;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .guess-dot.filled {
+            border-style: solid;
+        }
+        
+        .guess-dot:hover:not(.filled) {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+        
+        .feedback {
+            display: flex;
+            gap: 4px;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .feedback-row {
+            display: flex;
+            gap: 4px;
+        }
+        
+        .feedback-pin {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ddd;
+        }
+        
+        .feedback-pin.correct {
+            background: #22c55e;
+        }
+        
+        .feedback-pin.present {
+            background: #f59e0b;
+        }
+        
+        .current-row {
+            background: #f9fafb;
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px solid #667eea;
+        }
+        
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #667eea;
+            color: white;
+            margin-top: 16px;
+        }
+        
+        button:hover:not(:disabled) {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal.show { display: flex; }
+        
+        .modal-content {
+            background: white;
+            padding: 32px;
+            border-radius: 16px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+        
+        .modal h2 { color: #667eea; margin-bottom: 16px; }
+        
+        .solution {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 20px 0;
+        }
+        
+        .solution-dot {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 3px solid #333;
+        }
+        
+        .home-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            padding: 8px 16px;
+            background: white;
+            border: 2px solid #667eea;
+            color: #667eea;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="home-btn">← Home</a>
+    
+    <div class="container">
+        <h1>🎯 SEQULE</h1>
+        <div class="subtitle" id="date-display"></div>
+        
+        <div class="instructions">
+            <p><strong>Crack the code in 8 tries!</strong></p>
+            <p>🟢 Green pin = correct color, correct position</p>
+            <p>🟡 Orange pin = correct color, wrong position</p>
+            <p>⚪ Grey pin = not in the code</p>
+        </div>
+
+        <div class="color-picker" id="color-picker"></div>
+
+        <div class="attempts" id="attempts"></div>
+        
+        <button id="submit-btn" onclick="submitGuess()" disabled>Submit Guess</button>
+        <button onclick="clearGuess()" style="background: #6b7280;">Clear Row</button>
+    </div>
+
+    <div class="modal" id="result-modal">
+        <div class="modal-content">
+            <h2 id="result-title"></h2>
+            <p id="result-message"></p>
+            <div class="solution" id="solution"></div>
+            <button onclick="shareResult()">📋 Share Result</button>
+            <button onclick="location.href='index.html'" style="background: #6b7280;">Back to Hub</button>
+        </div>
+    </div>
+
+    <script>
+        const COLORS = [
+            { name: 'red', hex: '#ef4444' },
+            { name: 'orange', hex: '#f97316' },
+            { name: 'yellow', hex: '#eab308' },
+            { name: 'green', hex: '#22c55e' },
+            { name: 'blue', hex: '#3b82f6' },
+            { name: 'purple', hex: '#a855f7' },
+            { name: 'pink', hex: '#ec4899' },
+            { name: 'teal', hex: '#14b8a6' }
+        ];
+        
+        const CODE_LENGTH = 4;
+        const MAX_ATTEMPTS = 8;
+        
+        let solution = [];
+        let currentGuess = [];
+        let attempts = [];
+        let gameOver = false;
+        let selectedColor = null;
+
+        class Random {
+            constructor(seed) {
+                this.seed = seed;
+            }
+            next() {
+                this.seed = (this.seed * 9301 + 49297) % 233280;
+                return this.seed / 233280;
+            }
+        }
+
+        function getTodayString() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        function seedFromDate(dateStr) {
+            return dateStr.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+        }
+
+        function initGame() {
+            const dateStr = getTodayString();
+            document.getElementById('date-display').textContent = dateStr;
+            
+            const seed = seedFromDate(dateStr);
+            const rng = new Random(seed);
+            
+            // Generate solution
+            solution = [];
+            for (let i = 0; i < CODE_LENGTH; i++) {
+                const colorIndex = Math.floor(rng.next() * COLORS.length);
+                solution.push(COLORS[colorIndex].name);
+            }
+            
+            console.log('Solution:', solution); // For testing
+            
+            renderColorPicker();
+            renderCurrentRow();
+            loadGameState();
+        }
+
+        function renderColorPicker() {
+            const picker = document.getElementById('color-picker');
+            picker.innerHTML = '';
+            
+            COLORS.forEach(color => {
+                const dot = document.createElement('div');
+                dot.className = 'color-option';
+                dot.style.background = color.hex;
+                dot.dataset.color = color.name;
+                
+                if (selectedColor === color.name) {
+                    dot.classList.add('selected');
+                }
+                
+                dot.onclick = () => selectColor(color.name);
+                picker.appendChild(dot);
+            });
+        }
+
+        function selectColor(colorName) {
+            selectedColor = colorName;
+            renderColorPicker();
+        }
+
+        function renderCurrentRow() {
+            const attemptsEl = document.getElementById('attempts');
+            
+            // Render previous attempts
+            let html = '';
+            attempts.forEach((attempt, i) => {
+                html += `<div class="attempt-row">
+                    <div class="guess-dots">
+                        ${attempt.guess.map(c => {
+                            const color = COLORS.find(col => col.name === c);
+                            return `<div class="guess-dot filled" style="background: ${color.hex}; border-color: ${color.hex};"></div>`;
+                        }).join('')}
+                    </div>
+                    <div class="feedback">
+                        <div class="feedback-row">
+                            ${attempt.feedback.slice(0, 2).map(f => 
+                                `<div class="feedback-pin ${f}"></div>`
+                            ).join('')}
+                        </div>
+                        <div class="feedback-row">
+                            ${attempt.feedback.slice(2, 4).map(f => 
+                                `<div class="feedback-pin ${f}"></div>`
+                            ).join('')}
+                        </div>
+                    </div>
+                </div>`;
+            });
+            
+            // Current row
+            if (!gameOver && attempts.length < MAX_ATTEMPTS) {
+                html += `<div class="attempt-row current-row">
+                    <div class="guess-dots" id="current-guess">
+                        ${Array(CODE_LENGTH).fill(0).map((_, i) => {
+                            if (currentGuess[i]) {
+                                const color = COLORS.find(c => c.name === currentGuess[i]);
+                                return `<div class="guess-dot filled" style="background: ${color.hex}; border-color: ${color.hex};" onclick="clearPosition(${i})"></div>`;
+                            }
+                            return `<div class="guess-dot" onclick="fillPosition(${i})"></div>`;
+                        }).join('')}
+                    </div>
+                </div>`;
+            }
+            
+            attemptsEl.innerHTML = html;
+            
+            document.getElementById('submit-btn').disabled = 
+                currentGuess.length !== CODE_LENGTH || gameOver;
+        }
+
+        function fillPosition(pos) {
+            if (!selectedColor || gameOver) return;
+            currentGuess[pos] = selectedColor;
+            renderCurrentRow();
+        }
+
+        function clearPosition(pos) {
+            if (gameOver) return;
+            currentGuess.splice(pos, 1);
+            renderCurrentRow();
+        }
+
+        function clearGuess() {
+            currentGuess = [];
+            renderCurrentRow();
+        }
+
+        function submitGuess() {
+            if (currentGuess.length !== CODE_LENGTH || gameOver) return;
+            
+            // Calculate feedback
+            const feedback = [];
+            const solutionCopy = [...solution];
+            const guessCopy = [...currentGuess];
+            
+            // First pass: mark correct positions
+            for (let i = 0; i < CODE_LENGTH; i++) {
+                if (guessCopy[i] === solutionCopy[i]) {
+                    feedback[i] = 'correct';
+                    solutionCopy[i] = null;
+                    guessCopy[i] = null;
+                }
+            }
+            
+            // Second pass: mark present colors
+            for (let i = 0; i < CODE_LENGTH; i++) {
+                if (guessCopy[i] !== null) {
+                    const idx = solutionCopy.indexOf(guessCopy[i]);
+                    if (idx !== -1) {
+                        feedback[i] = 'present';
+                        solutionCopy[idx] = null;
+                    } else {
+                        feedback[i] = 'absent';
+                    }
+                }
+            }
+            
+            // Sort feedback: correct first, then present, then absent
+            feedback.sort((a, b) => {
+                const order = { correct: 0, present: 1, absent: 2 };
+                return order[a] - order[b];
+            });
+            
+            attempts.push({
+                guess: [...currentGuess],
+                feedback: feedback
+            });
+            
+            const isWin = feedback.every(f => f === 'correct');
+            
+            if (isWin || attempts.length >= MAX_ATTEMPTS) {
+                gameOver = true;
+                showResult(isWin);
+                saveGameState();
+            }
+            
+            currentGuess = [];
+            renderCurrentRow();
+            saveGameState();
+        }
+
+        function showResult(isWin) {
+            const modal = document.getElementById('result-modal');
+            const title = document.getElementById('result-title');
+            const message = document.getElementById('result-message');
+            const solutionEl = document.getElementById('solution');
+            
+            if (isWin) {
+                title.textContent = '🎉 You Cracked It!';
+                message.textContent = `Solved in ${attempts.length} attempt${attempts.length > 1 ? 's' : ''}!`;
+            } else {
+                title.textContent = '😔 Game Over';
+                message.textContent = 'The code was:';
+            }
+            
+            solutionEl.innerHTML = solution.map(colorName => {
+                const color = COLORS.find(c => c.name === colorName);
+                return `<div class="solution-dot" style="background: ${color.hex};"></div>`;
+            }).join('');
+            
+            modal.classList.add('show');
+        }
+
+        function shareResult() {
+            const dateStr = getTodayString();
+            const result = gameOver && attempts[attempts.length - 1].feedback.every(f => f === 'correct') 
+                ? `${attempts.length}/${MAX_ATTEMPTS}` 
+                : 'X/8';
+            
+            let text = `Sequle ${dateStr} ${result}\n\n`;
+            
+            attempts.forEach(attempt => {
+                text += attempt.feedback.map(f => {
+                    if (f === 'correct') return '🟢';
+                    if (f === 'present') return '🟡';
+                    return '⚪';
+                }).join('') + '\n';
+            });
+            
+            navigator.clipboard.writeText(text.trim()).then(() => {
+                alert('Results copied to clipboard!');
+            });
+        }
+
+        function saveGameState() {
+            const state = {
+                date: getTodayString(),
+                attempts,
+                gameOver
+            };
+            localStorage.setItem('sequle-state', JSON.stringify(state));
+            if (gameOver && attempts[attempts.length - 1].feedback.every(f => f === 'correct')) {
+                localStorage.setItem(`sequle-${getTodayString()}`, 'complete');
+            }
+        }
+
+        function loadGameState() {
+            const saved = localStorage.getItem('sequle-state');
+            if (!saved) return;
+            
+            const state = JSON.parse(saved);
+            if (state.date !== getTodayString()) {
+                localStorage.removeItem('sequle-state');
+                return;
+            }
+            
+            attempts = state.attempts || [];
+            gameOver = state.gameOver || false;
+            renderCurrentRow();
+            
+            if (gameOver) {
+                const isWin = attempts[attempts.length - 1].feedback.every(f => f === 'correct');
+                showResult(isWin);
+            }
+        }
+
+        initGame();
+    </script>
+</body>
+</html>
