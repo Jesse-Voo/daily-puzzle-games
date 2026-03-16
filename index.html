@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Puzzle Games Hub</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 48px;
+        }
+        
+        h1 {
+            font-size: 3.5em;
+            font-weight: 800;
+            margin-bottom: 12px;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .date-display {
+            font-size: 1em;
+            margin-top: 8px;
+            opacity: 0.8;
+        }
+        
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .game-card {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .game-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .game-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: var(--card-color);
+        }
+        
+        .game-card.pathle { --card-color: #667eea; }
+        .game-card.chainle { --card-color: #f5576c; }
+        .game-card.mirrorle { --card-color: #ff6b9d; }
+        .game-card.stackle { --card-color: #f093fb; }
+        
+        .game-emoji {
+            font-size: 4em;
+            margin-bottom: 16px;
+        }
+        
+        .game-title {
+            font-size: 2em;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: var(--card-color);
+        }
+        
+        .game-description {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        
+        .game-status {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-top: 12px;
+        }
+        
+        .game-status.complete {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .game-status.incomplete {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .play-btn {
+            display: inline-block;
+            margin-top: 16px;
+            padding: 12px 24px;
+            background: var(--card-color);
+            color: white;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        
+        .play-btn:hover {
+            opacity: 0.9;
+            transform: scale(1.05);
+        }
+        
+        .stats-banner {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 24px;
+            margin: 0 auto 48px;
+            max-width: 600px;
+            color: white;
+            text-align: center;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-top: 16px;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: 800;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-top: 4px;
+        }
+        
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5em; }
+            .games-grid {
+                grid-template-columns: 1fr;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎮 Daily Puzzle Games</h1>
+        <div class="subtitle">Four unique challenges. One new puzzle each day.</div>
+        <div class="date-display" id="date-display"></div>
+    </div>
+    
+    <div class="stats-banner">
+        <h2 style="margin-bottom: 16px;">Today's Progress</h2>
+        <div class="stats-grid">
+            <div class="stat">
+                <div class="stat-value" id="completed-count">0</div>
+                <div class="stat-label">Completed</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="streak-count">0</div>
+                <div class="stat-label">Day Streak</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="total-played">0</div>
+                <div class="stat-label">Total Played</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="games-grid">
+        <a href="pathle.html" class="game-card pathle" id="card-pathle">
+            <div class="game-emoji">🗺️</div>
+            <div class="game-title">PATHLE</div>
+            <div class="game-description">
+                Find the shortest path from start to finish through a maze of obstacles. 6 attempts to match the optimal route.
+            </div>
+            <div class="game-status incomplete" id="status-pathle">Not Played</div>
+            <div class="play-btn">Play Now →</div>
+        </a>
+        
+        <a href="chainle.html" class="game-card chainle" id="card-chainle">
+            <div class="game-emoji">⚡</div>
+            <div class="game-title">CHAINLE</div>
+            <div class="game-description">
+                Trigger chain reactions to activate all cells. Strategic placement is key - you only have 5 moves!
+            </div>
+            <div class="game-status incomplete" id="status-chainle">Not Played</div>
+            <div class="play-btn">Play Now →</div>
+        </a>
+        
+        <a href="mirrorle.html" class="game-card mirrorle" id="card-mirrorle">
+            <div class="game-emoji">🪞</div>
+            <div class="game-title">MIRRORLE</div>
+            <div class="game-description">
+                Complete the perfect mirror image of a colorful pattern. Test your symmetry skills with 6 mistakes allowed.
+            </div>
+            <div class="game-status incomplete" id="status-mirrorle">Not Played</div>
+            <div class="play-btn">Play Now →</div>
+        </a>
+        
+        <a href="pathle.html" class="game-card stackle" id="card-stackle">
+            <div class="game-emoji">🎲</div>
+            <div class="game-title">COMING SOON</div>
+            <div class="game-description">
+                More daily puzzle games are on the way! Check back soon for new challenges.
+            </div>
+            <div class="game-status incomplete">Coming Soon</div>
+        </a>
+    </div>
+
+    <script>
+        function getTodayString() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        function checkGameStatus(game) {
+            const today = getTodayString();
+            const status = localStorage.getItem(`${game}-${today}`);
+            return status === 'complete';
+        }
+
+        function updateUI() {
+            const today = getTodayString();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('date-display').textContent = 
+                new Date().toLocaleDateString('en-US', options);
+
+            // Check each game
+            const games = ['pathle', 'chainle', 'mirrorle'];
+            let completed = 0;
+
+            games.forEach(game => {
+                const isComplete = checkGameStatus(game);
+                const statusEl = document.getElementById(`status-${game}`);
+                
+                if (isComplete) {
+                    statusEl.textContent = '✓ Completed';
+                    statusEl.classList.remove('incomplete');
+                    statusEl.classList.add('complete');
+                    completed++;
+                }
+            });
+
+            document.getElementById('completed-count').textContent = completed;
+
+            // Calculate streak
+            let streak = 0;
+            let checkDate = new Date();
+            while (true) {
+                const dateStr = checkDate.toISOString().split('T')[0];
+                const dayComplete = games.some(game => 
+                    localStorage.getItem(`${game}-${dateStr}`) === 'complete'
+                );
+                
+                if (dayComplete) {
+                    streak++;
+                    checkDate.setDate(checkDate.getDate() - 1);
+                } else {
+                    break;
+                }
+                
+                if (streak > 30) break; // Limit check
+            }
+            document.getElementById('streak-count').textContent = streak;
+
+            // Count total games played
+            let totalPlayed = 0;
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key.match(/^(pathle|chainle|mirrorle)-\d{4}-\d{2}-\d{2}$/) && 
+                    localStorage.getItem(key) === 'complete') {
+                    totalPlayed++;
+                }
+            }
+            document.getElementById('total-played').textContent = totalPlayed;
+        }
+
+        updateUI();
+    </script>
+</body>
+</html>

@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PATHLE - Daily Pathfinding Puzzle</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 8px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 24px;
+            font-size: 0.9em;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 4px;
+            margin: 24px auto;
+            max-width: 360px;
+        }
+
+        .cell {
+            aspect-ratio: 1;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+        }
+
+        .cell:hover:not(.wall):not(.start):not(.end) {
+            background: #f0f0f0;
+            transform: scale(1.05);
+        }
+
+        .cell.wall {
+            background: #333;
+            cursor: not-allowed;
+        }
+
+        .cell.start {
+            background: #4ade80;
+            cursor: not-allowed;
+        }
+
+        .cell.end {
+            background: #f87171;
+            cursor: not-allowed;
+        }
+
+        .cell.path {
+            background: #60a5fa;
+            border-color: #3b82f6;
+        }
+
+        .cell.correct {
+            background: #4ade80;
+            animation: pulse 0.5s;
+        }
+
+        .cell.partial {
+            background: #fbbf24;
+            animation: pulse 0.5s;
+        }
+
+        .cell.wrong {
+            background: #e5e7eb;
+            animation: shake 0.5s;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            margin: 24px 0;
+        }
+
+        button {
+            flex: 1;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d1d5db;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin: 24px 0;
+            padding: 16px;
+            background: #f9fafb;
+            border-radius: 8px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.8em;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        .attempts {
+            margin: 16px 0;
+        }
+
+        .attempt-row {
+            display: flex;
+            gap: 8px;
+            margin: 8px 0;
+            padding: 12px;
+            background: #f9fafb;
+            border-radius: 8px;
+            align-items: center;
+        }
+
+        .attempt-number {
+            font-weight: 700;
+            color: #667eea;
+            min-width: 24px;
+        }
+
+        .attempt-result {
+            font-size: 1.2em;
+            flex: 1;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 32px;
+            border-radius: 16px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .modal h2 {
+            color: #667eea;
+            margin-bottom: 16px;
+        }
+
+        .modal button {
+            margin-top: 16px;
+        }
+
+        .share-text {
+            background: #f9fafb;
+            padding: 16px;
+            border-radius: 8px;
+            font-family: monospace;
+            margin: 16px 0;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .home-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            padding: 8px 16px;
+            background: white;
+            border: 2px solid #667eea;
+            color: #667eea;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .info-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: white;
+            border: 2px solid #667eea;
+            color: #667eea;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 1.2em;
+        }
+
+        .instructions {
+            text-align: left;
+            line-height: 1.6;
+        }
+
+        .instructions li {
+            margin: 8px 0;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="home-btn">← Home</a>
+    <button class="info-btn" onclick="showInstructions()">?</button>
+    
+    <div class="container">
+        <h1>🗺️ PATHLE</h1>
+        <div class="subtitle" id="date-display"></div>
+        
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value" id="attempt-count">0</div>
+                <div class="stat-label">Attempts</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="path-length">0</div>
+                <div class="stat-label">Path Length</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="optimal-length">-</div>
+                <div class="stat-label">Optimal</div>
+            </div>
+        </div>
+
+        <div class="grid" id="grid"></div>
+        
+        <div class="controls">
+            <button class="btn-secondary" onclick="clearPath()">Clear</button>
+            <button class="btn-primary" id="submit-btn" onclick="submitPath()" disabled>Submit Path</button>
+        </div>
+
+        <div class="attempts" id="attempts"></div>
+    </div>
+
+    <div class="modal" id="result-modal">
+        <div class="modal-content">
+            <h2 id="result-title"></h2>
+            <p id="result-message"></p>
+            <div class="share-text" id="share-text"></div>
+            <button class="btn-primary" onclick="copyResults()">📋 Copy Results</button>
+            <button class="btn-secondary" onclick="closeModal()">Close</button>
+        </div>
+    </div>
+
+    <div class="modal" id="instructions-modal">
+        <div class="modal-content">
+            <h2>How to Play</h2>
+            <div class="instructions">
+                <p><strong>Goal:</strong> Find the shortest path from 🟢 START to 🔴 END</p>
+                <ul>
+                    <li>Click cells to draw your path</li>
+                    <li>Path must use adjacent cells (no diagonals)</li>
+                    <li>Avoid walls (black cells)</li>
+                    <li>You have 6 attempts</li>
+                </ul>
+                <p><strong>Feedback:</strong></p>
+                <ul>
+                    <li>🟢 Green = Correct segment</li>
+                    <li>🟡 Yellow = On optimal path, wrong order</li>
+                    <li>⬜ Grey = Not on optimal path</li>
+                </ul>
+            </div>
+            <button class="btn-primary" onclick="closeInstructions()">Got it!</button>
+        </div>
+    </div>
+
+    <script>
+        const GRID_SIZE = 6;
+        let grid = [];
+        let path = [];
+        let attempts = 0;
+        let gameOver = false;
+        let optimalPath = [];
+        let gameState = null;
+
+        // Seeded random number generator
+        class Random {
+            constructor(seed) {
+                this.seed = seed;
+            }
+            next() {
+                this.seed = (this.seed * 9301 + 49297) % 233280;
+                return this.seed / 233280;
+            }
+        }
+
+        function getTodayString() {
+            const today = new Date();
+            return today.toISOString().split('T')[0];
+        }
+
+        function seedFromDate(dateStr) {
+            return dateStr.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+        }
+
+        function initializeGrid() {
+            const dateStr = getTodayString();
+            document.getElementById('date-display').textContent = dateStr;
+            
+            const seed = seedFromDate(dateStr);
+            const rng = new Random(seed);
+            
+            grid = Array(GRID_SIZE).fill(null).map(() => Array(GRID_SIZE).fill(0));
+            
+            // Mark start and end
+            grid[0][0] = 'start';
+            grid[GRID_SIZE-1][GRID_SIZE-1] = 'end';
+            
+            // Generate walls (ensure solvable)
+            const wallCount = 8 + Math.floor(rng.next() * 5);
+            let placed = 0;
+            while (placed < wallCount) {
+                const x = Math.floor(rng.next() * GRID_SIZE);
+                const y = Math.floor(rng.next() * GRID_SIZE);
+                
+                if (grid[y][x] === 0) {
+                    grid[y][x] = 'wall';
+                    // Check if still solvable
+                    const testPath = findOptimalPath();
+                    if (testPath.length === 0) {
+                        grid[y][x] = 0; // Revert if unsolvable
+                    } else {
+                        placed++;
+                    }
+                }
+            }
+            
+            optimalPath = findOptimalPath();
+            document.getElementById('optimal-length').textContent = optimalPath.length;
+            
+            renderGrid();
+            loadGameState();
+        }
+
+        function findOptimalPath() {
+            // BFS to find shortest path
+            const queue = [[{x:0, y:0, path:[{x:0,y:0}]}]];
+            const visited = new Set();
+            visited.add('0,0');
+            
+            while (queue.length > 0) {
+                const current = queue.shift()[0];
+                const {x, y, path} = current;
+                
+                if (x === GRID_SIZE-1 && y === GRID_SIZE-1) {
+                    return path;
+                }
+                
+                const neighbors = [
+                    {x: x+1, y},
+                    {x: x-1, y},
+                    {x, y: y+1},
+                    {x, y: y-1}
+                ];
+                
+                for (const next of neighbors) {
+                    if (next.x >= 0 && next.x < GRID_SIZE && 
+                        next.y >= 0 && next.y < GRID_SIZE) {
+                        const key = `${next.x},${next.y}`;
+                        if (!visited.has(key) && grid[next.y][next.x] !== 'wall') {
+                            visited.add(key);
+                            queue.push([{
+                                x: next.x,
+                                y: next.y,
+                                path: [...path, {x: next.x, y: next.y}]
+                            }]);
+                        }
+                    }
+                }
+            }
+            
+            return [];
+        }
+
+        function renderGrid() {
+            const gridEl = document.getElementById('grid');
+            gridEl.innerHTML = '';
+            
+            for (let y = 0; y < GRID_SIZE; y++) {
+                for (let x = 0; x < GRID_SIZE; x++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.dataset.x = x;
+                    cell.dataset.y = y;
+                    
+                    if (grid[y][x] === 'wall') {
+                        cell.classList.add('wall');
+                    } else if (grid[y][x] === 'start') {
+                        cell.classList.add('start');
+                        cell.textContent = '🟢';
+                    } else if (grid[y][x] === 'end') {
+                        cell.classList.add('end');
+                        cell.textContent = '🔴';
+                    } else if (path.some(p => p.x === x && p.y === y)) {
+                        cell.classList.add('path');
+                    }
+                    
+                    if (!gameOver && grid[y][x] !== 'wall') {
+                        cell.onclick = () => addToPath(x, y);
+                    }
+                    
+                    gridEl.appendChild(cell);
+                }
+            }
+            
+            updateStats();
+        }
+
+        function addToPath(x, y) {
+            if (gameOver) return;
+            
+            // Can't click start or end
+            if (grid[y][x] === 'start' || grid[y][x] === 'end') return;
+            
+            // Check if already in path
+            const index = path.findIndex(p => p.x === x && p.y === y);
+            if (index !== -1) {
+                // Remove this and all subsequent cells
+                path = path.slice(0, index);
+            } else {
+                // Check adjacency
+                if (path.length === 0) {
+                    // First cell must be adjacent to start
+                    if ((x === 0 && y === 1) || (x === 1 && y === 0)) {
+                        path.push({x, y});
+                    }
+                } else {
+                    const last = path[path.length - 1];
+                    const dx = Math.abs(x - last.x);
+                    const dy = Math.abs(y - last.y);
+                    
+                    if ((dx === 1 && dy === 0) || (dx === 0 && dy === 1)) {
+                        path.push({x, y});
+                    }
+                }
+            }
+            
+            renderGrid();
+            document.getElementById('submit-btn').disabled = path.length === 0;
+        }
+
+        function clearPath() {
+            path = [];
+            renderGrid();
+            document.getElementById('submit-btn').disabled = true;
+        }
+
+        function submitPath() {
+            if (gameOver || path.length === 0) return;
+            
+            attempts++;
+            
+            // Check if path ends at the end position
+            const last = path[path.length - 1];
+            if (last.x !== GRID_SIZE-1 || last.y !== GRID_SIZE-1) {
+                alert('Path must reach the red end cell!');
+                return;
+            }
+            
+            // Add start and end to path for comparison
+            const fullPath = [{x:0, y:0}, ...path, {x:GRID_SIZE-1, y:GRID_SIZE-1}];
+            
+            // Compare with optimal
+            const feedback = fullPath.map((p, i) => {
+                const optimalCell = optimalPath[i];
+                if (optimalCell && p.x === optimalCell.x && p.y === optimalCell.y) {
+                    return '🟢';
+                } else if (optimalPath.some(op => op.x === p.x && op.y === p.y)) {
+                    return '🟡';
+                } else {
+                    return '⬜';
+                }
+            });
+            
+            // Display attempt
+            const attemptsEl = document.getElementById('attempts');
+            const attemptRow = document.createElement('div');
+            attemptRow.className = 'attempt-row';
+            attemptRow.innerHTML = `
+                <span class="attempt-number">#${attempts}</span>
+                <span class="attempt-result">${feedback.join('')}</span>
+            `;
+            attemptsEl.appendChild(attemptRow);
+            
+            // Check win
+            const isWin = feedback.every(f => f === '🟢');
+            
+            if (isWin || attempts >= 6) {
+                gameOver = true;
+                showResult(isWin);
+                saveGameState();
+            }
+            
+            clearPath();
+            updateStats();
+        }
+
+        function updateStats() {
+            document.getElementById('attempt-count').textContent = attempts;
+            document.getElementById('path-length').textContent = path.length + 2; // +2 for start/end
+        }
+
+        function showResult(isWin) {
+            const modal = document.getElementById('result-modal');
+            const title = document.getElementById('result-title');
+            const message = document.getElementById('result-message');
+            
+            if (isWin) {
+                title.textContent = '🎉 Perfect!';
+                message.textContent = `You found the optimal path in ${attempts} attempt${attempts > 1 ? 's' : ''}!`;
+            } else {
+                title.textContent = '😔 Game Over';
+                message.textContent = `The optimal path was ${optimalPath.length} cells long.`;
+            }
+            
+            const shareText = generateShareText(isWin);
+            document.getElementById('share-text').textContent = shareText;
+            
+            modal.classList.add('show');
+        }
+
+        function generateShareText(isWin) {
+            const dateStr = getTodayString();
+            const result = isWin ? `${attempts}/6` : 'X/6';
+            
+            let text = `Pathle ${dateStr} ${result}\n\n`;
+            
+            const attemptsEl = document.getElementById('attempts');
+            const rows = attemptsEl.querySelectorAll('.attempt-row');
+            rows.forEach(row => {
+                const result = row.querySelector('.attempt-result').textContent;
+                text += result + '\n';
+            });
+            
+            return text.trim();
+        }
+
+        function copyResults() {
+            const shareText = document.getElementById('share-text').textContent;
+            navigator.clipboard.writeText(shareText).then(() => {
+                alert('Results copied to clipboard!');
+            });
+        }
+
+        function closeModal() {
+            document.getElementById('result-modal').classList.remove('show');
+        }
+
+        function showInstructions() {
+            document.getElementById('instructions-modal').classList.add('show');
+        }
+
+        function closeInstructions() {
+            document.getElementById('instructions-modal').classList.remove('show');
+        }
+
+        function saveGameState() {
+            const state = {
+                date: getTodayString(),
+                attempts,
+                gameOver,
+                attemptsHtml: document.getElementById('attempts').innerHTML
+            };
+            localStorage.setItem('pathle-state', JSON.stringify(state));
+        }
+
+        function loadGameState() {
+            const saved = localStorage.getItem('pathle-state');
+            if (!saved) return;
+            
+            const state = JSON.parse(saved);
+            if (state.date !== getTodayString()) {
+                localStorage.removeItem('pathle-state');
+                return;
+            }
+            
+            attempts = state.attempts;
+            gameOver = state.gameOver;
+            document.getElementById('attempts').innerHTML = state.attemptsHtml;
+            updateStats();
+            
+            if (gameOver) {
+                document.getElementById('submit-btn').disabled = true;
+            }
+        }
+
+        // Initialize game on load
+        initializeGrid();
+        
+        // Show instructions on first visit
+        if (!localStorage.getItem('pathle-visited')) {
+            showInstructions();
+            localStorage.setItem('pathle-visited', 'true');
+        }
+    </script>
+</body>
+</html>

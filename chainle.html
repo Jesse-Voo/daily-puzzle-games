@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHAINLE - Daily Chain Reaction Puzzle</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #f5576c;
+            font-size: 2.5em;
+            margin-bottom: 8px;
+            font-weight: 800;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 24px;
+            font-size: 0.9em;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 24px 0;
+            padding: 16px;
+            background: #f9fafb;
+            border-radius: 8px;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #f5576c;
+        }
+        
+        .stat-label {
+            font-size: 0.8em;
+            color: #666;
+            margin-top: 4px;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 6px;
+            margin: 24px auto;
+            max-width: 360px;
+        }
+        
+        .cell {
+            aspect-ratio: 1;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            background: white;
+        }
+        
+        .cell:hover:not(.active):not(.blocked) {
+            background: #fee;
+            transform: scale(1.05);
+        }
+        
+        .cell.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            animation: activate 0.5s;
+        }
+        
+        .cell.spreading {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            animation: pulse 0.5s infinite;
+        }
+        
+        .cell.blocked {
+            background: #333;
+            cursor: not-allowed;
+        }
+        
+        .cell.diagonal::after {
+            content: '↗';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.5em;
+        }
+        
+        .cell.double::after {
+            content: '2×';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.2em;
+            font-weight: 700;
+        }
+        
+        @keyframes activate {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        button {
+            width: 100%;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #f5576c;
+            color: white;
+            margin-top: 16px;
+        }
+        
+        button:hover {
+            background: #d94960;
+            transform: translateY(-2px);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal.show {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 32px;
+            border-radius: 16px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+        
+        .modal h2 {
+            color: #f5576c;
+            margin-bottom: 16px;
+        }
+        
+        .info-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: white;
+            border: 2px solid #f5576c;
+            color: #f5576c;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 1.2em;
+        }
+        
+        .home-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            padding: 8px 16px;
+            background: white;
+            border: 2px solid #f5576c;
+            color: #f5576c;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="home-btn">← Home</a>
+    <button class="info-btn" onclick="showInstructions()">?</button>
+    
+    <div class="container">
+        <h1>⚡ CHAINLE</h1>
+        <div class="subtitle" id="date-display"></div>
+        
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value" id="moves-left">5</div>
+                <div class="stat-label">Moves Left</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="cells-active">0</div>
+                <div class="stat-label">Cells Active</div>
+            </div>
+        </div>
+
+        <div class="grid" id="grid"></div>
+        
+        <button onclick="resetGame()">Reset Grid</button>
+    </div>
+
+    <div class="modal" id="result-modal">
+        <div class="modal-content">
+            <h2 id="result-title"></h2>
+            <p id="result-message"></p>
+            <button onclick="location.reload()">Play Again</button>
+            <button onclick="location.href='index.html'" style="background: #666;">Back to Hub</button>
+        </div>
+    </div>
+
+    <div class="modal" id="instructions-modal">
+        <div class="modal-content">
+            <h2>How to Play CHAINLE</h2>
+            <div style="text-align: left; line-height: 1.6;">
+                <p><strong>Goal:</strong> Activate all cells in 5 moves or less</p>
+                <br>
+                <p><strong>Rules:</strong></p>
+                <ul style="margin-left: 20px;">
+                    <li>Click a cell to activate it</li>
+                    <li>After 1 second, it spreads to adjacent cells</li>
+                    <li>Chain reactions continue automatically</li>
+                    <li>Black cells are blockers (can't activate)</li>
+                    <li>↗ cells spread diagonally too</li>
+                    <li>2× cells spread 2 cells away</li>
+                </ul>
+            </div>
+            <button onclick="closeInstructions()">Got it!</button>
+        </div>
+    </div>
+
+    <script>
+        const GRID_SIZE = 6;
+        let grid = [];
+        let movesLeft = 5;
+        let gameOver = false;
+        let spreading = false;
+
+        class Random {
+            constructor(seed) {
+                this.seed = seed;
+            }
+            next() {
+                this.seed = (this.seed * 9301 + 49297) % 233280;
+                return this.seed / 233280;
+            }
+        }
+
+        function getTodayString() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        function seedFromDate(dateStr) {
+            return dateStr.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+        }
+
+        function initializeGrid() {
+            const dateStr = getTodayString();
+            document.getElementById('date-display').textContent = dateStr;
+            
+            const seed = seedFromDate(dateStr);
+            const rng = new Random(seed);
+            
+            grid = Array(GRID_SIZE).fill(null).map(() => 
+                Array(GRID_SIZE).fill(null).map(() => ({
+                    active: false,
+                    type: 'normal',
+                    blocked: false
+                }))
+            );
+            
+            // Add some blockers
+            const blockerCount = 4 + Math.floor(rng.next() * 4);
+            for (let i = 0; i < blockerCount; i++) {
+                const x = Math.floor(rng.next() * GRID_SIZE);
+                const y = Math.floor(rng.next() * GRID_SIZE);
+                grid[y][x].blocked = true;
+            }
+            
+            // Add special cells
+            const specialCount = 3 + Math.floor(rng.next() * 3);
+            for (let i = 0; i < specialCount; i++) {
+                const x = Math.floor(rng.next() * GRID_SIZE);
+                const y = Math.floor(rng.next() * GRID_SIZE);
+                if (!grid[y][x].blocked) {
+                    grid[y][x].type = rng.next() > 0.5 ? 'diagonal' : 'double';
+                }
+            }
+            
+            renderGrid();
+        }
+
+        function renderGrid() {
+            const gridEl = document.getElementById('grid');
+            gridEl.innerHTML = '';
+            
+            for (let y = 0; y < GRID_SIZE; y++) {
+                for (let x = 0; x < GRID_SIZE; x++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.dataset.x = x;
+                    cell.dataset.y = y;
+                    
+                    if (grid[y][x].blocked) {
+                        cell.classList.add('blocked');
+                    } else if (grid[y][x].active) {
+                        cell.classList.add('active');
+                    } else if (grid[y][x].type !== 'normal') {
+                        cell.classList.add(grid[y][x].type);
+                    }
+                    
+                    if (!gameOver && !grid[y][x].blocked && !grid[y][x].active && !spreading) {
+                        cell.onclick = () => activateCell(x, y);
+                    }
+                    
+                    gridEl.appendChild(cell);
+                }
+            }
+            
+            updateStats();
+        }
+
+        function activateCell(x, y) {
+            if (gameOver || spreading || grid[y][x].active || grid[y][x].blocked) return;
+            
+            movesLeft--;
+            grid[y][x].active = true;
+            renderGrid();
+            
+            spreading = true;
+            setTimeout(() => {
+                spreadFrom(x, y);
+                spreading = false;
+                renderGrid();
+                checkWin();
+            }, 1000);
+        }
+
+        function spreadFrom(x, y) {
+            const cell = grid[y][x];
+            const neighbors = [];
+            
+            // Normal spread (adjacent)
+            neighbors.push(
+                {x: x+1, y},
+                {x: x-1, y},
+                {x, y: y+1},
+                {x, y: y-1}
+            );
+            
+            // Diagonal spread
+            if (cell.type === 'diagonal') {
+                neighbors.push(
+                    {x: x+1, y: y+1},
+                    {x: x-1, y: y-1},
+                    {x: x+1, y: y-1},
+                    {x: x-1, y: y+1}
+                );
+            }
+            
+            // Double range
+            if (cell.type === 'double') {
+                neighbors.push(
+                    {x: x+2, y},
+                    {x: x-2, y},
+                    {x, y: y+2},
+                    {x, y: y-2}
+                );
+            }
+            
+            // Activate neighbors
+            for (const n of neighbors) {
+                if (n.x >= 0 && n.x < GRID_SIZE && n.y >= 0 && n.y < GRID_SIZE) {
+                    if (!grid[n.y][n.x].blocked && !grid[n.y][n.x].active) {
+                        grid[n.y][n.x].active = true;
+                        // Continue chain
+                        setTimeout(() => spreadFrom(n.x, n.y), 1000);
+                    }
+                }
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('moves-left').textContent = movesLeft;
+            const activeCount = grid.flat().filter(c => c.active).length;
+            document.getElementById('cells-active').textContent = activeCount;
+        }
+
+        function checkWin() {
+            const totalCells = grid.flat().filter(c => !c.blocked).length;
+            const activeCells = grid.flat().filter(c => c.active).length;
+            
+            if (activeCells === totalCells) {
+                gameOver = true;
+                showResult(true);
+            } else if (movesLeft === 0) {
+                gameOver = true;
+                showResult(false);
+            }
+        }
+
+        function showResult(isWin) {
+            const modal = document.getElementById('result-modal');
+            const title = document.getElementById('result-title');
+            const message = document.getElementById('result-message');
+            
+            if (isWin) {
+                title.textContent = '🎉 Perfect Chain!';
+                message.textContent = `You activated all cells with ${5 - movesLeft} move${5 - movesLeft > 1 ? 's' : ''}!`;
+                localStorage.setItem(`chainle-${getTodayString()}`, 'complete');
+            } else {
+                title.textContent = '😔 Chain Broken';
+                message.textContent = 'Try again tomorrow with a new grid!';
+            }
+            
+            modal.classList.add('show');
+        }
+
+        function resetGame() {
+            movesLeft = 5;
+            gameOver = false;
+            spreading = false;
+            initializeGrid();
+        }
+
+        function showInstructions() {
+            document.getElementById('instructions-modal').classList.add('show');
+        }
+
+        function closeInstructions() {
+            document.getElementById('instructions-modal').classList.remove('show');
+        }
+
+        initializeGrid();
+        
+        if (!localStorage.getItem('chainle-visited')) {
+            showInstructions();
+            localStorage.setItem('chainle-visited', 'true');
+        }
+    </script>
+</body>
+</html>
